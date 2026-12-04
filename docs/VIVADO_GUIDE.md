@@ -104,7 +104,7 @@ Outputs in `build/`:
 | File | What to look at |
 |---|---|
 | `rope_engine_utilization.rpt` | CLB LUT / FF / BRAM / DSP counts |
-| `rope_engine_timing.rpt` | Look for the **WNS** (Worst Negative Slack) line. Positive WNS = closing 400 MHz. |
+| `rope_engine_timing.rpt` | Check **WNS** (setup slack) and **WHS** (hold slack); both must be positive to close. The committed run meets setup but fails hold. |
 | `rope_engine_impl.dcp` | Post-route checkpoint. Open in Vivado for device view. |
 
 ### 2b. Flagship Virtex UltraScale+ (Alveo U250 / VCU118 silicon)
@@ -134,7 +134,7 @@ After any of the above, inspect the timing report:
 grep -E "WNS|TNS|Worst Negative" build/rope_engine_timing.rpt | head -5
 ```
 
-A line like `WNS = 0.352` means you have 352 ps of positive slack — **400 MHz closes.** Put that number on the LinkedIn post.
+A line like `WNS = 0.352` means 352 ps of positive setup slack. Also confirm `WHS` (hold slack) is positive; the committed standalone run meets setup but still has hold violations to fix, so it is not closed yet.
 
 ---
 

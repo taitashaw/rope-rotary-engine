@@ -1,6 +1,6 @@
 # rope-rotary-engine
 
-**Open-source hardware Rotary Position Embedding (RoPE) unit, in production-grade SystemVerilog.**
+**Open-source hardware Rotary Position Embedding (RoPE) unit, in open-source SystemVerilog.**
 
 RoPE is the positional encoding every frontier open-weight model uses — Llama 3/4, DeepSeek V3, Qwen 2/3, Mistral, Gemma. In software it's one `torch.einsum`. In hardware, nobody had open-sourced a reference RTL for it. This is that RTL.
 
@@ -8,7 +8,7 @@ RoPE is the positional encoding every frontier open-weight model uses — Llama 
 |---|---|
 | Correctness | **16 / 16 directed tests, 0 bit-errors** against a Python golden model |
 | Accuracy vs float64 | `max_abs_err = 5.58e-05` (< 2 Q1.15 LSBs) |
-| Target clock | 400 MHz on Zynq UltraScale+ (xczu7ev-2) — see [note on timing](#note-on-timing) |
+| Clock | 400 MHz design target. Committed run meets setup at 320 MHz but still has hold violations to fix (see [note on timing](#note-on-timing)). |
 | Throughput (design target) | 128 bits / cycle = **51.2 Gbps** per engine |
 | Datapath | Q1.15 signed, saturating |
 | Pipeline latency | 5 cycles end-to-end |
@@ -157,7 +157,7 @@ cd build && vivado -mode batch -source ../scripts/vivado_synth.tcl \
 
 ### Note on timing
 
-The 400 MHz number in the summary table is a **design target** based on DSP48E2 speed-grade and pipeline depth — not a post-route measurement. Actual WNS depends on your device, speed grade, floorplan, and BRAM placement. Run `make synth` on your hardware and read `build/rope_engine_timing.rpt` for the ground truth.
+The 400 MHz number in the summary table is a **design target** based on DSP48E2 speed grade and pipeline depth, not a post-route measurement. The committed report `artifacts/rope_engine_timing.rpt` (standalone engine, constrained at 320 MHz) currently meets setup (WNS +0.073 ns) but has **142 hold violations** (WHS -0.035 ns) that still need a hold-fix pass. The committed SoC-wrapper report `artifacts/rope_soc_wrapper_timing_summary_routed.rpt` closes cleanly at 100 MHz. Actual slack depends on your device, speed grade, floorplan, and BRAM placement, so run `make synth` on your part and read the timing report for ground truth.
 
 ## Block design + bitstream
 
